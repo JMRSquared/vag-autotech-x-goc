@@ -56,6 +56,13 @@ and open the menu, then pick what you want:
 | CarPlay in the cockpit (cable and wireless dongle) and the custom virtual cockpit UI | **CarPlay_cockpit** > **2. Install or update, cable and dongle** |
 | Only the custom virtual cockpit UI | **Virtual_cockpit_UI** > **2. Install or update** |
 
+On a firmware no one has tested yet the installer says **UNTESTED CAR**,
+installs CarPlay on the cockpit and the cockpit UI, and leaves Android Auto
+stock. It also saves a `carplay-cockpit/porting_<train>` folder on the card.
+Send that folder with a note on what worked, so the car can be added to the
+tested list. If the centre screen or the cockpit misbehaves, run
+**CarPlay_cockpit** > **Uninstall** and reboot.
+
 Then reboot from the menu. iPhone: once after installing, tap **Forget This
 Car** in the phone's CarPlay settings and connect it again.
 

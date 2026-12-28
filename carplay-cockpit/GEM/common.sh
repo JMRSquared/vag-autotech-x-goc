@@ -117,6 +117,29 @@ train_supported()
     return 1
 }
 
+# Whether the CarPlay cockpit and the custom virtual cockpit UI can go on a
+# unit that train_supported turned down. Neither uses the Android Auto
+# profile: the CarPlay mirror attaches to the video decoder by symbol name,
+# the cockpit window size comes from the unit's display manager and the
+# settings fall back to defaults for a make profiles.conf does not list. So
+# any Harman MIB2 High unit with CarPlay qualifies, and the Android Auto hook,
+# finding no profile, leaves Android Auto stock. Not for VWG11 before K3342,
+# MIB2 Standard, MHI2Q or MIB3, which are different designs.
+cockpit_possible()
+{
+    case "$TRAIN" in
+        *_VWG11_S*) return 1 ;;
+        MHI2_*|MHIG_*) ;;
+        *) COCKPIT_NOTE="not a Harman MIB2 High unit ($TRAIN)"; return 1 ;;
+    esac
+    if [ -z "`airplay_path`" ]; then
+        COCKPIT_NOTE="this unit has no CarPlay library (libairplay.so)"
+        return 1
+    fi
+    COCKPIT_NOTE="untested firmware: CarPlay on the cockpit and the cockpit UI, Android Auto stays stock"
+    return 0
+}
+
 # Firmware where adi961's turn-arrows jar (VCAndroidAuto.jar) is known to work
 # ("arrows" in profiles.conf). The jar replaces Java classes of the unit's
 # interface; on a firmware it does not fit, the centre screen may not start, so
@@ -137,6 +160,7 @@ nothing_installed()
 case "$TRAIN" in
     MHI2Q_*) FAMILY="Audi MIB2 High, Qualcomm (MHI2Q)" ;;
     MHI2_*)  FAMILY="Harman MIB2 / MIB2.5 High (MHI2)" ;;
+    MHIG_*)  FAMILY="Harman MIB High (MHIG)" ;;
     MST2_*)  FAMILY="MIB2 Standard (Technisat/Preh, MST2)" ;;
     *)       FAMILY="unknown" ;;
 esac

@@ -5,7 +5,9 @@ LSD=/mnt/app/eso/hmi/lsd/lsd.sh
 echo "Phone map on the digital cluster: status"
 echo "Package folder: $PKG"
 echo "Firmware train: $TRAIN"
-if train_supported; then echo "  supported: yes ($SUPPORT_NOTE)"; else echo "  supported: NO ($SUPPORT_NOTE)"; fi
+if train_supported; then echo "  supported: yes ($SUPPORT_NOTE)"
+elif cockpit_possible; then echo "  supported: CarPlay cockpit and cockpit UI only ($COCKPIT_NOTE; Android Auto: $SUPPORT_NOTE)"
+else echo "  supported: NO ($SUPPORT_NOTE; $COCKPIT_NOTE)"; fi
 if grep -q 'libgal_hook.so' "$CONFIG" 2>/dev/null; then echo "Hook: installed"; else echo "Hook: not installed"; fi
 if [ -f /mnt/app/eso/lib/gal_dualscreen/libgal_hook.so ]; then echo "  library: present"; else echo "  library: missing"; fi
 if [ -f /mnt/app/navigation/stream-player ]; then echo "  player: present"; else echo "  player: missing"; fi
