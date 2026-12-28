@@ -3,7 +3,10 @@
 # The one install entry for every unit. It picks the best this firmware can do:
 #   1. the Android Auto map on the cluster, where the hook has a profile;
 #   2. otherwise the turn-by-turn arrows, where that jar is known to work;
-#   3. otherwise nothing: NOT SUPPORTED (the update then collects porting files).
+#   3. otherwise, on any other Harman MIB2 High unit with CarPlay, the CarPlay
+#      cockpit and the cockpit UI with Android Auto left stock, and the files a
+#      port needs saved to the card;
+#   4. otherwise nothing: NOT SUPPORTED.
 echo "Phone map on the digital cluster: install"
 echo "Head unit: $FAMILY"
 echo "Firmware train: $TRAIN"
@@ -41,10 +44,11 @@ case "$TRAIN" in
         echo "CLUSTERMAP_UPDATE_FIRMWARE_FIRST"
         exit 0 ;;
 esac
-if train_supported; then
-    [ -z "$PROBE_OUT" ] || echo "$PROBE_OUT"
-    echo "Compatibility: $SUPPORT_NOTE"
-    echo "Installing: the Android Auto map on the cluster"
+# enable_hook.sh, then the cockpit screens. The Android Auto hook checks
+# gal's addresses itself and leaves Android Auto stock without a profile, so
+# the same steps serve a tested unit and an untested one.
+install_cockpit()
+{
     sh "$PKG/enable_hook.sh"
     RC=$?
     # The CarPlay picture reaches the cockpit through the cockpit screens
@@ -55,11 +59,24 @@ if train_supported; then
     if [ $RC -eq 0 ]; then
         [ "$CP_MODE" = 0 ] || echo "CarPlay: an iPhone on the cable gets the cockpit map; a wireless dongle is mirrored on the cockpit."
         [ "$CP_MODE" = 0 ] || echo "A cable plugged in during start-up gets the mirror first; CarPlay reconnects once about 65 s after start-up for the cockpit map."
-        echo "CLUSTERMAP_INSTALL_OK"
-    else
-        echo "CLUSTERMAP_INSTALL_FAILED (code $RC). Read the messages above."
     fi
-    [ $RC -eq 0 ] && echo "Hold the power button for 10 seconds to reboot the unit."
+    return $RC
+}
+install_done()
+{
+    if [ "$1" -eq 0 ]; then
+        echo "CLUSTERMAP_INSTALL_OK"
+        echo "Hold the power button for 10 seconds to reboot the unit."
+    else
+        echo "CLUSTERMAP_INSTALL_FAILED (code $1). Read the messages above."
+    fi
+}
+if train_supported; then
+    [ -z "$PROBE_OUT" ] || echo "$PROBE_OUT"
+    echo "Compatibility: $SUPPORT_NOTE"
+    echo "Installing: the Android Auto map on the cluster"
+    install_cockpit
+    install_done $?
     exit 0
 fi
 echo "The cluster map is not available on this firmware yet ($SUPPORT_NOTE)."
@@ -76,11 +93,31 @@ if tbt_supported; then
     fi
     exit 0
 fi
-echo "NOT SUPPORTED: neither the cluster map nor the turn-by-turn arrows are known"
+if cockpit_possible; then
+    echo
+    echo "=================================================================="
+    echo "UNTESTED CAR: no one has run this package on $TRAIN yet."
+    echo "Installing CarPlay on the cockpit and the custom virtual cockpit UI."
+    echo "Android Auto stays as it is. If the centre screen or the cockpit"
+    echo "misbehaves, run CarPlay_cockpit > Uninstall and reboot."
+    echo "=================================================================="
+    install_cockpit
+    RC=$?
+    # What a port and a support request need, saved now so the owner does not
+    # have to come back for it.
+    echo "Saving the files that add this car to the tested list..."
+    sh "$PKG/GEM/collect_for_porting.sh" >/dev/null 2>&1
+    echo "Saved to `echo "$PKG" | sed 's|.*/||'`/porting_* on the SD card. Send that folder"
+    echo "and the result (working or not) to Glen on Cars so this car can be listed."
+    install_done $RC
+    exit 0
+fi
+echo "NOT SUPPORTED ($COCKPIT_NOTE): neither the cluster map nor the turn-by-turn arrows are known"
 echo "to work on $TRAIN."
 nothing_installed
 case "$TRAIN" in
     MHI2Q_*) echo "For Audi MHI2Q units see github.com/kamgurgul/mib2q-carplay (CarPlay and Android Auto)." ;;
     MST2_*)  echo "MIB2 Standard units are a different design; nothing in this package applies." ;;
+    *)       echo "Only Harman MIB2 High units (Discover Pro, MMI Navigation Plus MHI2) can take this package." ;;
 esac
 exit 0

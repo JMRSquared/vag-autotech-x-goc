@@ -19,6 +19,22 @@ cars with a Harman MIB2 High head unit (MHI2, MHI2Q) or an MIB1 High unit
 Everything installs from an SD card through the head unit's green engineering
 menu (GEM). No extra hardware is needed.
 
+## Which cars
+
+Any Volkswagen group car with a virtual cockpit and a Harman MIB2 High head
+unit (MHI2) or MIB1 High unit (MHIG) that has CarPlay. Brands sell this unit as Discover Pro
+(VW), Columbus (Skoda), Navi System Plus (SEAT) and MMI Navigation Plus
+(Audi). The train name in GEM starts with `MHI2_` or `MHIG_`.
+
+| Head unit | What you get |
+|---|---|
+| A firmware someone has tested (listed in `carplay-cockpit/profiles.conf`) | CarPlay on the cockpit, the cockpit UI and the Android Auto map on the cockpit |
+| Any other MHI2 or MHIG firmware | CarPlay on the cockpit and the cockpit UI. Android Auto stays stock. The installer says the car is untested and saves the files that let it be listed |
+| MIB2 Standard (`MST2_`), Audi MHI2Q, MIB3 (Golf 8 and other MQB Evo cars) | Nothing. These are different head units and the installer leaves them untouched |
+
+Run **CarPlay_cockpit** > **1. Status and compatibility check** first to see
+which row your car is in.
+
 > [!CAUTION]
 > This changes system files on the head unit. Connect a charger or keep the
 > engine running while installing, never take the SD card out while a script
